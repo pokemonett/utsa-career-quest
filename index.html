@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Career Path Quest</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #FF6600; text-align: center; margin: 0; }
+    h1 { background: #0C2340; color: #FFFFFF; padding: 20px; margin: 0; }
+    .question { margin: 20px; }
+    .btn { padding: 12px 24px; margin: 10px; background: #0C2340; color: white; border: none; border-radius: 6px; cursor: pointer; }
+    .btn:hover { background: #001f4d; }
+    .result { font-size: 1.2em; margin-top: 20px; color: #0C2340; font-weight: bold; }
+    a { color: #0C2340; font-weight: bold; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Progress bar */
+    .progress-container {
+      width: 80%;
+      background: #ddd;
+      border-radius: 20px;
+      margin: 20px auto;
+      height: 20px;
+      overflow: hidden;
+      border: 2px solid #0C2340;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #0C2340;
+      transition: width 0.5s ease;
+    }
+
+    /* Confetti */
+    @keyframes confetti {
+      0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(600px) rotate(360deg); opacity: 0; }
+    }
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      animation: confetti 3s linear forwards;
+    }
+  </style>
+</head>
+<body>
+  <h1> Roadrunner Career Path Quest</h1>
+
+  <!-- Progress bar -->
+  <div class="progress-container">
+    <div id="progressBar" class="progress-bar"></div>
+  </div>
+
+  <div id="game"></div>
+  <div id="result" class="result"></div>
+
+  <script>
+    /* -------------------------------
+       MAJOR QUESTIONS
+    --------------------------------*/
+    const majors = {
+      "Computer Science": [
+        { q: "Do you prefer coding, design, or data?", options: ["Coding","Design","Data"] },
+        { q: "Which personality fits you best?", options: ["Creative","Analytical","Social","Independent"] },
+        { q: "Where would you like to work?", options: ["Office","Lab","Outdoors","Remote"] },
+        { q: "What salary range motivates you?", options: ["Entry-level","Mid-range","High-earning"] },
+        { q: "Do you enjoy teamwork or independent projects?", options: ["Teamwork","Independent"] },
+        { q: "Do you prefer startups, corporations, or research labs?", options: ["Startups","Corporations","Research Labs"] },
+        { q: "What impact excites you most?", options: ["Innovation","Stability","Helping People","Discovery"] },
+        { q: "How do you learn best?", options: ["Hands-on","Theoretical","Collaborative"] },
+        { q: "What’s your career growth goal?", options: ["Leadership","Specialization","Flexibility"] },
+        { q: "Which lifestyle fits you?", options: ["Travel","Routine","Flexible Hours","Prestige"] }
+      ],
+
+      "Business": [
+        { q: "Do you prefer working with people, numbers, or ideas?", options: ["People","Numbers","Ideas"] },
+        { q: "Which personality fits you best?", options: ["Creative","Analytical","Social","Independent"] },
+        { q: "Where would you like to work?", options: ["Office","Outdoors","Remote"] },
+        { q: "What salary range motivates you?", options: ["Entry-level","Mid-range","High-earning"] },
+        { q: "Do you enjoy teamwork or independent projects?", options: ["Teamwork","Independent"] },
+        { q: "Do you prefer startups, corporations, or nonprofits?", options: ["Startups","Corporations","Nonprofits"] },
+        { q: "What impact excites you most?", options: ["Innovation","Stability","Helping People","Discovery"] },
+        { q: "How do you learn best?", options: ["Hands-on","Theoretical","Collaborative"] },
+        { q: "What’s your career growth goal?", options: ["Leadership","Specialization","Flexibility"] },
+        { q: "Which lifestyle fits you?", options: ["Travel","Routine","Flexible Hours","Prestige"] }
+      ],
+
+      "Biology": [
+        { q: "Do you prefer labs, healthcare, or the environment?", options: ["Labs","Healthcare","Environment"] },
+        { q: "Which personality fits you best?", options: ["Creative","Analytical","Social","Independent"] },
+        { q: "Where would you like to work?", options: ["Lab","Hospital","Fieldwork","Remote"] },
+        { q: "What salary range motivates you?", options: ["Entry-level","Mid-range","High-earning"] },
+        { q: "Do you enjoy teamwork or independent projects?", options: ["Teamwork","Independent"] },
+        { q: "Do you prefer research, patient care, or conservation?", options: ["Research","Patient Care","Conservation"] },
+        { q: "What impact excites you most?", options: ["Innovation","Stability","Helping People","Discovery"] },
+        { q: "How do you learn best?", options: ["Hands-on","Theoretical","Collaborative"] },
+        { q: "What’s your career growth goal?", options: ["Leadership","Specialization","Flexibility"] },
+        { q: "Which lifestyle fits you?", options: ["Travel","Routine","Flexible Hours","Prestige"] }
+      ],
+
+      "Engineering": [
+        { q: "Do you prefer structures, machines, or systems?", options: ["Structures","Machines","Systems"] },
+        { q: "Which personality fits you best?", options: ["Creative","Analytical","Social","Independent"] },
+        { q: "Where would you like to work?", options: ["Office","Lab","Fieldwork","Remote"] },
+        { q: "What salary range motivates you?", options: ["Entry-level","Mid-range","High-earning"] },
+        { q: "Do you enjoy teamwork or independent projects?", options: ["Teamwork","Independent"] },
+        { q: "Do you prefer startups, corporations, or government?", options: ["Startups","Corporations","Government"] },
+        { q: "What impact excites you most?", options: ["Innovation","Stability","Helping People","Discovery"] },
+        { q: "How do you learn best?", options: ["Hands-on","Theoretical","Collaborative"] },
+        { q: "What’s your career growth goal?", options: ["Leadership","Specialization","Flexibility"] },
+        { q: "Which lifestyle fits you?", options: ["Travel","Routine","Flexible Hours","Prestige"] }
+      ],
+
+      "Psychology": [
+        { q: "Do you prefer counseling, research, or organizational work?", options: ["Counseling","Research","Organizational"] },
+        { q: "Which personality fits you best?", options: ["Creative","Analytical","Social","Independent"] },
+        { q: "Where would you like to work?", options: ["Office","Hospital","School","Remote"] },
+        { q: "What salary range motivates you?", options: ["Entry-level","Mid-range","High-earning"] },
+        { q: "Do you enjoy teamwork or independent projects?", options: ["Teamwork","Independent"] },
+        { q: "Do you prefer therapy, experiments, or HR?", options: ["Therapy","Experiments","HR"] },
+        { q: "What impact excites you most?", options: ["Innovation","Stability","Helping People","Discovery"] },
+        { q: "How do you learn best?", options: ["Hands-on","Theoretical","Collaborative"] },
+        { q: "What’s your career growth goal?", options: ["Leadership","Specialization","Flexibility"] },
+        { q: "Which lifestyle fits you?", options: ["Travel","Routine","Flexible Hours","Prestige"] }
+      ],
+
+      "Arts": [
+        { q: "Do you prefer visual, performing, or writing arts?", options: ["Visual","Performing","Writing"] },
+        { q: "Which personality fits you best?", options: ["Creative","Analytical","Social","Independent"] },
+        { q: "Where would you like to work?", options: ["Studio","Stage","Office","Remote"] },
+        { q: "What salary range motivates you?", options: ["Entry-level","Mid-range","High-earning"] },
+        { q: "Do you enjoy teamwork or independent projects?", options: ["Teamwork","Independent"] },
+        { q: "Do you prefer freelancing, teaching, or corporate design?", options: ["Freelancing","Teaching","Corporate Design"] },
+        { q: "What impact excites you most?", options: ["Innovation","Stability","Helping People","Discovery"] },
+        { q: "How do you learn best?", options: ["Hands-on","Theoretical","Collaborative"] },
+        { q: "What’s your career growth goal?", options: ["Leadership","Specialization","Flexibility"] },
+        { q: "Which lifestyle fits you?", options: ["Travel","Routine","Flexible Hours","Prestige"] }
+      ],
+
+      "Education": [
+        { q: "Do you prefer teaching children, teens, or adults?", options: ["Children","Teens","Adults"] },
+        { q: "Which personality fits you best?", options: ["Creative","Analytical","Social","Independent"] },
+        { q: "Where would you like to work?", options: ["Elementary","High School","College","Remote"] },
+        { q: "What salary range motivates you?", options: ["Entry-level","Mid-range","High-earning"] },
+        { q: "Do you enjoy teamwork or independent projects?", options: ["Teamwork","Independent"] },
+        { q: "Do you prefer public schools, private schools, or tutoring?", options: ["Public","Private","Tutoring"] },
+        { q: "What impact excites you most?", options: ["Innovation","Stability","Helping People","Discovery"] },
+        { q: "How do you learn best?", options: ["Hands-on","Theoretical","Collaborative"] },
+        { q: "What’s your career growth goal?", options: ["Leadership","Specialization","Flexibility"] },
+        { q: "Which lifestyle fits you?", options: ["Travel","Routine","Flexible Hours","Prestige"] }
+      ]
+    };
+
+    /* -------------------------------
+       CAREER RESULTS (ALL 7 MAJORS)
+    --------------------------------*/
+    const careers = {
+
+      /* -------------------- COMPUTER SCIENCE -------------------- */
+      "Computer Science": {
+        "Coding": ["Software Developer 💻", "Backend Engineer 🛠️", "Full-Stack Engineer 🌐"],
+        "Design": ["UI/UX Designer 🎨", "Front-End Developer 🖥️"],
+        "Data": ["Data Scientist 📊", "Machine Learning Engineer 🤖", "Data Analyst 📈"],
+        "Creative": ["Game Developer 🎮", "AR/VR Designer 🕶️"],
+        "Analytical": ["Cybersecurity Analyst 🔐", "Systems Architect 🏛️"],
+        "Social": ["Tech Consultant 🤝"],
+        "Independent": ["Freelance Developer 💼", "Open-Source Contributor 🌍"],
+        "Office": ["Corporate Software Engineer 🏢"],
+        "Lab": ["AI Research Assistant 🔬"],
+        "Outdoors": ["Field Systems Technician 🚐"],
+        "Remote": ["Remote Developer 🌐"],
+        "Entry-level": ["Junior Developer 👶"],
+        "Mid-range": ["Mid-Level Engineer ⚙️"],
+        "High-earning": ["Senior Software Engineer 💰"],
+        "Teamwork": ["Agile Developer 👥"],
+        "Startups": ["Startup Engineer 🚀"],
+        "Corporations": ["Enterprise Developer 🏢"],
+        "Research Labs": ["AI Researcher 🧪"],
+        "Innovation": ["AI Engineer 🤖"],
+        "Stability": ["IT Specialist 🖧"],
+        "Helping People": ["Assistive Tech Developer ❤️"],
+        "Discovery": ["CS Researcher 🔍"],
+        "Hands-on": ["Hardware/Software Technician 🔧"],
+        "Theoretical": ["Algorithm Researcher 📚"],
+        "Collaborative": ["Product Dev Engineer 🤝"],
+        "Leadership": ["Engineering Manager 🏆"],
+        "Specialization": ["Cloud Engineer ☁️"],
+        "Flexibility": ["Freelance Web Dev 🌙"],
+        "Travel": ["IT Field Engineer ✈️"],
+        "Routine": ["IT Administrator 🖥️"],
+        "Flexible Hours": ["Freelance Programmer 🌙"],
+        "Prestige": ["Principal Engineer 🏅"],
+        "link": "https://future.utsa.edu/programs/undergraduate/computer-science/"
+      },
+
+      /* -------------------- BUSINESS -------------------- */
+      "Business": {
+        "People": ["HR Specialist 👥", "Sales Manager 💼", "Marketing Coordinator 📣"],
+        "Numbers": ["Accountant 🧾", "Financial Analyst 📊", "Actuary 📈"],
+        "Ideas": ["Entrepreneur 🚀", "Business Strategist 🧠", "Brand Consultant 🎨"],
+        "Creative": ["Advertising Specialist 📺", "Social Media Manager 📱"],
+        "Analytical": ["Market Research Analyst 🔍", "Operations Analyst ⚙️"],
+        "Social": ["Public Relations Manager 🎤"],
+        "Independent": ["Freelance Consultant 💼"],
+        "Office": ["Corporate Manager 🏢"],
+        "Outdoors": ["Field Sales Rep 🚐"],
+        "Remote": ["Remote Marketer 🌐"],
+        "Entry-level": ["Business Assistant 👶"],
+        "Mid-range": ["Business Analyst 📊"],
+        "High-earning": ["Executive 💰"],
+        "Teamwork": ["Project Manager 📅"],
+        "Startups": ["Startup Founder 🚀"],
+        "Corporations": ["Corporate Manager 🏢"],
+        "Nonprofits": ["Program Coordinator ❤️"],
+        "Innovation": ["Product Manager 💡"],
+        "Stability": ["Banker 🏦"],
+        "Helping People": ["Nonprofit Manager 🌍"],
+        "Discovery": ["Market Researcher 🔍"],
+        "Hands-on": ["Event Planner 🎉"],
+        "Theoretical": ["Business Economist 📚"],
+        "Collaborative": ["Team Lead 🤝"],
+        "Leadership": ["CEO 🏆"],
+        "Specialization": ["CPA Accountant 📘"],
+        "Flexibility": ["Freelance Business Consultant 🌙"],
+        "Travel": ["International Business Rep ✈️"],
+        "Routine": ["Office Manager 🗂️"],
+        "Flexible Hours": ["Freelance Marketer 🌙"],
+        "Prestige": ["Corporate Executive 🏅"],
+        "link": "https://business.utsa.edu/undergraduate/"
+      },
+
+      /* -------------------- BIOLOGY -------------------- */
+      "Biology": {
+        "Labs": ["Lab Technician 🔬", "Microbiologist 🦠"],
+        "Healthcare": ["Nurse Practitioner 🏥", "Medical Technologist 🧪"],
+        "Environment": ["Ecologist 🌿", "Wildlife Biologist 🐾"],
+        "Creative": ["Science Illustrator 🎨"],
+        "Analytical": ["Genetic Researcher 🧬"],
+        "Social": ["Health Educator ❤️"],
+        "Independent": ["Field Researcher 🏞️"],
+        "Lab": ["Laboratory Scientist 🔬"],
+        "Hospital": ["Clinical Researcher 🏥"],
+        "Fieldwork": ["Conservation Scientist 🌎"],
+        "Remote": ["Bioinformatics Analyst 💻"],
+        "Entry-level": ["Biology Assistant 👶"],
+        "Mid-range": ["Research Associate ⚗️"],
+        "High-earning": ["Physician 💰"],
+        "Teamwork": ["Research Team Member 👥"],
+        "Research": ["Biological Researcher 🔬"],
+        "Patient Care": ["Healthcare Provider 🩺"],
+        "Conservation": ["Wildlife Conservationist 🐾"],
+        "Innovation": ["Biotech Developer 💡"],
+        "Stability": ["Clinical Lab Tech 🧪"],
+        "Helping People": ["Public Health Worker 🌍"],
+        "Discovery": ["Field Biologist 🔍"],
+        "Hands-on": ["Veterinary Assistant 🐶"],
+        "Theoretical": ["Scientific Analyst 📚"],
+        "Collaborative": ["Hospital Team Member 🏥"],
+        "Leadership": ["Lead Researcher 🏆"],
+        "Specialization": ["Geneticist 🧬"],
+        "Flexibility": ["Lab Contractor 🌙"],
+        "Travel": ["Environmental Surveyor ✈️"],
+        "Routine": ["Clinical Technician 🧪"],
+        "Flexible Hours": ["Remote Bioinformatician 🌙"],
+        "Prestige": ["Renowned Researcher 🏅"],
+        "link": "https://future.utsa.edu/programs/undergraduate/biology/"
+      },
+
+      /* -------------------- ENGINEERING -------------------- */
+      "Engineering": {
+        "Structures": ["Civil Engineer 🏗️"],
+        "Machines": ["Mechanical Engineer ⚙️"],
+        "Systems": ["Systems Engineer 🌐"],
+        "Creative": ["Product Designer 🎨"],
+        "Analytical": ["Electrical Engineer 🔌"],
+        "Social": ["Engineering Consultant 🤝"],
+        "Independent": ["Freelance CAD Designer 💼"],
+        "Office": ["Project Engineer 🏢"],
+        "Lab": ["Materials Engineer 🔬"],
+        "Fieldwork": ["Construction Engineer 🚧"],
+        "Remote": ["Remote CAD Technician 🌐"],
+        "Entry-level": ["Junior Engineer 👶"],
+        "Mid-range": ["Project Manager ⚙️"],
+        "High-earning": ["Senior Engineer 💰"],
+        "Teamwork": ["Engineering Team Member 👥"],
+        "Startups": ["Startup Engineer 🚀"],
+        "Corporations": ["Industrial Engineer 🏢"],
+        "Government": ["City Infrastructure Engineer 🏛️"],
+        "Innovation": ["Robotics Engineer 🤖"],
+        "Stability": ["Utilities Engineer 🔌"],
+        "Helping People": ["Humanitarian Engineer 🌍"],
+        "Discovery": ["R&D Engineer 🔍"],
+        "Hands-on": ["Manufacturing Engineer 🔧"],
+        "Theoretical": ["Engineering Researcher 📚"],
+        "Collaborative": ["Cross-Discipline Engineer 🤝"],
+        "Leadership": ["Engineering Director 🏆"],
+        "Specialization": ["Aerospace Engineer ✈️"],
+        "Flexibility": ["Consulting Engineer 🌙"],
+        "Travel": ["Field Systems Engineer ✈️"],
+        "Routine": ["Maintenance Engineer 🛠️"],
+        "Flexible Hours": ["Remote Systems Designer 🌙"],
+        "Prestige": ["Principal Engineer 🏅"],
+        "link": "https://future.utsa.edu/programs/undergraduate/engineering/"
+      },
+
+      /* -------------------- PSYCHOLOGY -------------------- */
+      "Psychology": {
+        "Counseling": ["Therapist 🧠", "School Counselor 🏫"],
+        "Research": ["Research Psychologist 🔬"],
+        "Organizational": ["Industrial-Organizational Psychologist 🏢"],
+        "Creative": ["Art Therapist 🎨"],
+        "Analytical": ["Neuropsychologist 🧬"],
+        "Social": ["Community Counselor 🌍"],
+        "Independent": ["Private Therapist 💼"],
+        "Office": ["Clinical Psychologist 🧠"],
+        "Hospital": ["Behavioral Health Specialist 🏥"],
+        "School": ["School Psychologist 🏫"],
+        "Remote": ["Telehealth Therapist 💻"],
+        "Entry-level": ["Psych Tech 👶"],
+        "Mid-range": ["Case Manager 📋"],
+        "High-earning": ["Clinical Director 💰"],
+        "Teamwork": ["Mental Health Team Member 👥"],
+        "Therapy": ["Licensed Therapist ❤️"],
+        "Experiments": ["Experimental Psychologist 🔬"],
+        "HR": ["HR Specialist 👥"],
+        "Innovation": ["Cognitive Science Researcher 🧠"],
+        "Stability": ["Case Manager 🏥"],
+        "Helping People": ["Crisis Counselor ❤️"],
+        "Discovery": ["Research Associate 🔍"],
+        "Hands-on": ["Behavior Technician 🧪"],
+        "Theoretical": ["Cognitive Researcher 📚"],
+        "Collaborative": ["Group Therapist 🤝"],
+        "Leadership": ["Clinical Supervisor 🏆"],
+        "Specialization": ["Forensic Psychologist ⚖️"],
+        "Flexibility": ["Telehealth Counselor 🌙"],
+        "Travel": ["Travel Social Worker ✈️"],
+        "Routine": ["Clinic Therapist 🏥"],
+        "Flexible Hours": ["Online Therapist 🌙"],
+        "Prestige": ["Renowned Psychologist 🏅"],
+        "link": "https://future.utsa.edu/programs/undergraduate/psychology/"
+      },
+
+      /* -------------------- ARTS (KEPT FROM ORIGINAL) -------------------- */
+      "Arts": {
+        "Visual": ["Graphic Designer 🎨","Illustrator ✏️","Animator 🎬","Photographer 📷"],
+        "Performing": ["Actor 🎭","Musician 🎵","Dancer 💃","Theatre Director 🎬"],
+        "Writing": ["Author ✍️","Journalist 📰","Screenwriter 🎥","Poet 📖"],
+        "Creative": ["Creative Director 🎨","Advertising Specialist 📺"],
+        "Analytical": ["Art Critic 🧐","Museum Curator 🏛️"],
+        "Social": ["Event Organizer 🎉","Drama Teacher 🎭"],
+        "Independent": ["Freelance Artist 💼","Indie Filmmaker 🎥"],
+        "Studio": ["Painter 🎨","Sculptor 🗿"],
+        "Stage": ["Performer 🎤","Stage Manager 🎭"],
+        "Office": ["Corporate Designer 🏢"],
+        "Remote": ["Digital Illustrator 🌐"],
+        "Entry-level": ["Assistant Designer 👶"],
+        "Mid-range": ["Art Teacher 📚"],
+        "High-earning": ["Creative Director 💰"],
+        "Teamwork": ["Production Crew 🎬"],
+        "Freelancing": ["Freelance Illustrator ✏️"],
+        "Teaching": ["Art Professor 🎓"],
+        "Corporate Design": ["Brand Designer 🏢"],
+        "Innovation": ["Multimedia Innovator 💡"],
+        "Stability": ["Museum Archivist 🏛️"],
+        "Helping People": ["Art Therapist 🧠"],
+        "Discovery": ["Experimental Artist 🔍"],
+        "Hands-on": ["Craftsperson 🛠️"],
+        "Theoretical": ["Art Historian 📚"],
+        "Collaborative": ["Band Member 🎶"],
+        "Leadership": ["Creative Director 🏆"],
+        "Specialization": ["Fine Artist 🎨"],
+        "Flexibility": ["Freelance Designer 🌐"],
+        "Travel": ["Touring Musician ✈️"],
+        "Routine": ["Studio Artist 🏢"],
+        "Flexible Hours": ["Freelance Writer 🌙"],
+        "Prestige": ["Renowned Performer 🏅"],
+        "link": "https://future.utsa.edu/programs/undergraduate/art/"
+      },
+
+      /* -------------------- EDUCATION (KEPT FROM ORIGINAL) -------------------- */
+      "Education": {
+        "Children": ["Elementary Teacher 🍎","Child Development Specialist 🧸"],
+        "Teens": ["High School Teacher 📚","Coach 🏀"],
+        "Adults": ["College Professor 🎓","Adult Educator 📖"],
+        "Creative": ["Curriculum Designer 🎨","Drama Teacher 🎭"],
+        "Analytical": ["Education Researcher 📊","Policy Analyst 🏛️"],
+        "Social": ["School Counselor 🧠","Community Educator 🌍"],
+        "Independent": ["Private Tutor 📖","Online Instructor 🌐"],
+        "Elementary": ["Elementary Teacher 🍎"],
+        "High School": ["High School Teacher 📚"],
+        "College": ["College Professor 🎓"],
+        "Remote": ["Online Educator 🌐"],
+        "Entry-level": ["Teaching Assistant 👶"],
+        "Mid-range": ["School Administrator ⚙️"],
+        "High-earning": ["Dean 💰"],
+        "Teamwork": ["Collaborative Teacher 👥"],
+        "Public": ["Public School Teacher 🏫"],
+        "Private": ["Private School Teacher 🏫"],
+        "Tutoring": ["Private Tutor 📖"],
+        "Innovation": ["EdTech Specialist 💡"],
+        "Stability": ["School Principal 🏫"],
+        "Helping People": ["Special Education Teacher ❤️"],
+        "Discovery": ["Education Researcher 🔍"],
+        "Hands-on": ["Lab Instructor 🔬"],
+        "Theoretical": ["Education Theorist 📚"],
+        "Collaborative": ["Team Teacher 👥"],
+        "Leadership": ["Superintendent 🏆"],
+        "Specialization": ["STEM Specialist 🔬"],
+        "Flexibility": ["Adjunct Professor 🌐"],
+        "Travel": ["International Teacher ✈️"],
+        "Routine": ["Classroom Teacher 🏫"],
+        "Flexible Hours": ["Online Tutor 🌙"],
+        "Prestige": ["Distinguished Professor 🏅"],
+        "link": "https://future.utsa.edu/programs/undergraduate/education/"
+      }
+    };
+
+    /* -------------------------------
+       GAME LOGIC
+    --------------------------------*/
+    let chosenMajor = "";
+    let step = 0;
+    let answers = [];
+
+    function startGame() {
+      step = 0;
+      answers = [];
+      updateProgress();
+      document.getElementById('result').innerHTML = "";
+      document.getElementById('game').innerHTML = `
+        <div class="question">
+          <p>Choose your major:</p>
+          ${Object.keys(majors).map(m => `<button class="btn" onclick="chooseMajor('${m}')">${m}</button>`).join("")}
+        </div>`;
+    }
+
+    function chooseMajor(major) {
+      chosenMajor = major;
+      step = 1;
+      askQuestion();
+    }
+
+    function askQuestion() {
+      updateProgress();
+      if (step <= majors[chosenMajor].length) {
+        let qObj = majors[chosenMajor][step-1];
+        let html = `<div class="question"><p>${qObj.q}</p>`;
+        qObj.options.forEach(opt => {
+          html += `<button class="btn" onclick="recordAnswer('${opt}')">${opt}</button>`;
+        });
+        html += `</div>`;
+        document.getElementById('game').innerHTML = html;
+      } else {
+        showResult();
+      }
+    }
+
+    function recordAnswer(choice) {
+      answers.push(choice);
+      step++;
+      askQuestion();
+    }
+
+    function showResult() {
+      updateProgress();
+      let resultCareers = [];
+      answers.forEach(ans => {
+        if (careers[chosenMajor][ans]) {
+          resultCareers = resultCareers.concat(careers[chosenMajor][ans]);
+        }
+      });
+      let link = careers[chosenMajor]["link"];
+      document.getElementById('result').innerHTML =
+        `🎉 Victory! Based on your journey in <strong>${chosenMajor}</strong>, here are your suggested careers:<br><br>` +
+        resultCareers.join("<br>") +
+        `<br><br>📘 Learn more about ${chosenMajor} at UTSA: <a href="${link}" target="_blank">Visit UTSA ${chosenMajor}</a>` +
+        `<br><br><button class="btn" onclick="startGame()">Start Over 🔄</button>`;
+      document.getElementById('game').innerHTML = "";
+      launchConfetti();
+    }
+
+    function updateProgress() {
+      let totalSteps = majors[chosenMajor] ? majors[chosenMajor].length : 1;
+      let percent = (step / totalSteps) * 100;
+      document.getElementById("progressBar").style.width = percent + "%";
+    }
+
+    function launchConfetti() {
+      for (let i = 0; i < 50; i++) {
+        let confetti = document.createElement("div");
+        confetti.className = "confetti";
+        confetti.style.left = Math.random() * window.innerWidth + "px";
+        confetti.style.background = (i % 2 === 0) ? "#FFFFFF" : "#0C2340";
+        confetti.style.animationDuration = (Math.random() * 3 + 2) + "s";
+        document.body.appendChild(confetti);
+        setTimeout(() => confetti.remove(), 5000);
+      }
+    }
+
+    startGame();
+  </script>
+</body>
+</html>
